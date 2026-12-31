@@ -1,0 +1,6 @@
+{
+  "manifest_version": 3,
+  "name": "Bare Color Picker",
+  "version": "0.1.0",
+  "description": "Cuentagotas de color con HEX y RGB. Ligera y minimalista."
+}
