@@ -1,23 +1,23 @@
 # Bare Dark Mode
 
-Modo oscuro con un clic para cualquier web. Ligera y minimalista.
+One-click dark mode for any site. Lightweight and minimal.
 
-Un clic en el icono lo activa en la web actual y otro lo quita. Se recuerda por web, y en las demás
-no se ejecuta nada. El punto verde del icono indica que está activado en esa pestaña.
-Si el icono sale en gris, Chrome no permite actuar en esa página (`chrome://`, Web Store...).
+Click the icon to turn it on for the current site, and again to turn it off. It's remembered per site, and
+nothing runs on the others. The green dot on the icon means it's on in that tab.
+If the icon turns gray, Chrome doesn't allow extensions on that page (`chrome://`, Web Store...).
 
-## Cómo decide
+## How it decides
 
-1. Si la web ya se ve oscura, no la toca.
-2. Si trae su propio tema oscuro (`prefers-color-scheme`, clase `dark`, `data-theme`...), lo activa,
-   siempre que el resultado sea legible.
-3. Si no, invierte la luminosidad conservando los tonos. Fotos, vídeos y bloques que ya eran oscuros
-   mantienen su aspecto.
+1. If the site already looks dark, it's left alone.
+2. If it ships its own dark theme (`prefers-color-scheme`, a `dark` class, `data-theme`...), that gets
+   turned on, as long as the result is readable.
+3. Otherwise, lightness is inverted while keeping hues. Photos, videos and blocks that were already dark
+   keep their look.
 
-`background.js` registra `dark.js` y `cover.css` solo para las webs activadas. `cover.css` pone el fondo
-oscuro antes de que Chrome pinte nada, para que no haya fogonazo blanco.
+`background.js` registers `dark.js` and `cover.css` only for the sites you turn on. `cover.css` sets the dark
+background before Chrome paints anything, so there's no white flash.
 
-## Permisos
+## Permissions
 
-- `scripting` y acceso a todas las webs: aplicarse al cargar en las webs que actives, incluidos sus iframes.
-- `storage`: recordar qué webs has activado. No sale nada del navegador.
+- `scripting` and access to all sites: run at load time on the sites you turn on, including their iframes.
+- `storage`: remember which sites you turned on. Nothing leaves the browser.

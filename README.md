@@ -1,40 +1,40 @@
 # Bare
 
-Un pack de extensiones para Chrome minimalistas y muy ligeras.
+A pack of minimal, very lightweight Chrome extensions.
 
-Cada extensión hace **una sola cosa**, pesa unos pocos KB y pide los permisos mínimos.
+Each extension does **one thing**, weighs a few KB and asks for the fewest permissions possible.
 
-## Extensiones
+## Extensions
 
-| Extensión | Qué hace | Estado |
+| Extension | What it does | Status |
 |---|---|---|
-| [Bare Boost](extensions/boost) | Sube el volumen de la pestaña por encima del 100% | Lista |
-| [Bare Dark Mode](extensions/dark-mode) | Modo oscuro para cualquier web | Lista |
-| [Bare Color Picker](extensions/color-picker) | Copia el color HEX de cualquier píxel | Lista |
-| [Bare Font](extensions/font) | Reconoce la fuente de cualquier texto | Lista |
+| [Bare Boost](extensions/boost) | Boosts a tab's volume past 100% | Ready |
+| [Bare Dark Mode](extensions/dark-mode) | Dark mode for any site | Ready |
+| [Bare Color Picker](extensions/color-picker) | Copies the HEX color of any pixel | Ready |
+| [Bare Font](extensions/font) | Identifies the font of any text | Ready |
 
-## Principios
+## Principles
 
-- **Ligeras:** sin frameworks, sin dependencias en runtime, sin analíticas.
-- **Un solo propósito:** cada extensión resuelve una cosa y la resuelve bien.
-- **Permisos mínimos:** nada de "leer y cambiar tus datos en todos los sitios" si se puede evitar.
-- **Misma estética:** todas usan los estilos de `shared/`.
+- **Lightweight:** no frameworks, no runtime dependencies, no analytics.
+- **Single purpose:** each extension solves one thing and solves it well.
+- **Minimal permissions:** no "read and change all your data on all websites" if it can be avoided.
+- **Shared look:** they all use the styles in `shared/`.
 
-## Estructura
+## Structure
 
 ```
-extensions/<nombre>/   código de cada extensión (manifest.json en la raíz)
-shared/                estilos e iconos comunes, se copian a cada extensión al compilar
-scripts/build.mjs      genera dist/<nombre>/ y dist/<nombre>.zip
+extensions/<name>/     code of each extension (manifest.json at the root)
+shared/                common styles and icons, copied into each extension at build time
+scripts/build.mjs      creates dist/<name>/ and dist/<name>.zip
 ```
 
-## Uso
+## Usage
 
 ```bash
-npm run build                 # compila todas las extensiones
-npm run build -- boost        # compila solo una
+npm run build                 # builds all extensions
+npm run build -- boost        # builds just one
 ```
 
-Para probar una extensión en Chrome: `chrome://extensions` → activar **Modo de desarrollador** → **Cargar descomprimida** → elegir `dist/<nombre>/`.
+To try an extension in Chrome: `chrome://extensions` → enable **Developer mode** → **Load unpacked** → choose `dist/<name>/`.
 
-El `.zip` de `dist/` es el que se sube a la Chrome Web Store. El build no tiene dependencias (necesita Node 22 o superior).
+The `.zip` in `dist/` is the one to upload to the Chrome Web Store. The build has no dependencies (requires Node 22 or later).

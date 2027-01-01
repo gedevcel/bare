@@ -1,19 +1,19 @@
 # Bare Font
 
-Reconoce la fuente de cualquier texto y copia su nombre. Ligera y minimalista.
+Identifies the font of any text and copies its name. Lightweight and minimal.
 
-Un clic en el icono la activa. Al pasar por un texto se ve su fuente, tamaño y grosor; otro clic copia
-el nombre. `Esc` cancela.
-Si el icono sale en gris, Chrome no permite actuar en esa página (`chrome://`, Web Store...).
+Click the icon to start. Hover over some text to see its font, size and weight; click to copy the name.
+`Esc` cancels.
+If the icon turns gray, Chrome doesn't allow extensions on that page (`chrome://`, Web Store...).
 
-## Cómo funciona
+## How it works
 
-Las webs declaran una lista de fuentes y el navegador usa la primera que tiene. `background.js` mide el
-texto con cada una para saber cuál es. Si la web pide una genérica (`sans-serif`, `system-ui`...), se
-muestra tal cual: Chrome no dice con qué fuente del sistema la sustituye.
+Sites declare a list of fonts and the browser uses the first one it has. `background.js` measures the text
+with each one to find out which it is. If the site asks for a generic font (`sans-serif`, `system-ui`...),
+it's shown as is: Chrome doesn't tell which system font it uses instead.
 
-No funciona dentro de iframes.
+It doesn't work inside iframes.
 
-## Permisos
+## Permissions
 
-- `activeTab` + `scripting`: leer los estilos de la pestaña donde se pulsa. Solo al pulsar.
+- `activeTab` + `scripting`: read the styles of the tab where you click. Only when you click.

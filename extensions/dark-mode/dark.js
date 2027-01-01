@@ -1,26 +1,26 @@
-// Orden de preferencia: 1) si la web ya es oscura, no tocarla; 2) si trae su propio tema oscuro,
-// activarlo; 3) si no, invertir la luminosidad conservando los tonos.
-// El script puede inyectarse varias veces en la misma página: solo se inicia una.
+// In order of preference: 1) if the site is already dark, leave it alone; 2) if it ships its own
+// dark theme, turn it on; 3) otherwise, invert lightness while keeping hues.
+// The script may be injected several times into the same page: it only starts once.
 globalThis.bareDark ??= (() => {
-  const ATTR = "data-bare-dark"; // "0": bloque con su aspecto original, "1": bloque invertido
+  const ATTR = "data-bare-dark"; // "0": block with its original look, "1": inverted block
   const THEME = { "data-theme": "dark", "data-bs-theme": "dark", "data-color-mode": "dark" };
 
   const root = document.documentElement;
   const sheet = new CSSStyleSheet();
   const shadows = new Set();
-  // Al recargar o actualizar la extensión, esta copia sigue en la página pero ya no puede usar chrome.*
+  // When the extension reloads or updates, this copy stays in the page but can no longer use chrome.*
   const alive = () => !!chrome.runtime?.id;
   let enabled = false;
-  let lost = 0; // veces que la web ha deshecho su tema oscuro
+  let lost = 0; // times the site has undone its dark theme
   let mode = ""; // "" | "native" | "invert"
   let undo = [];
 
-  /* ---------- Colores ---------- */
+  /* ---------- Colors ---------- */
 
   const ctx = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
   const cache = new Map();
 
-  // Luminosidad 0-255, o undefined si es más transparente que minAlpha. El canvas entiende cualquier formato.
+  // Lightness 0-255, or undefined if more transparent than minAlpha. The canvas understands any format.
   function light(color, minAlpha = 230) {
     if (!cache.has(color)) {
       ctx.clearRect(0, 0, 1, 1);
@@ -39,7 +39,7 @@ globalThis.bareDark ??= (() => {
       const { backgroundColor } = getComputedStyle(el);
       if (light(backgroundColor) !== undefined) return backgroundColor;
     }
-    // Iframe transparente: se deduce del color del texto.
+    // Transparent iframe: inferred from the text color.
     if (self !== top) return isDark(light(getComputedStyle(document.body).color)) ? "#fff" : "#000";
     return getComputedStyle(root).colorScheme === "dark" ? "#121212" : "#fff";
   }
@@ -52,20 +52,20 @@ globalThis.bareDark ??= (() => {
     return light(page);
   }
 
-  // Mira lo que se ve de verdad en una rejilla de puntos, no solo el fondo del body.
+  // Checks what is actually visible on a grid of points, not just the body background.
   function looksDark() {
     const page = pageColor();
     let dark = 0;
     for (const x of [0.1, 0.5, 0.9])
       for (const y of [0.1, 0.3, 0.5, 0.7, 0.9]) {
         const el = document.elementFromPoint(innerWidth * x, innerHeight * y);
-        // El velo de un <dialog> tapa toda la página: ahí cuenta el fondo de esta.
+        // A <dialog> backdrop covers the whole page: there, the page background is what counts.
         dark += isDark(backgroundOf(el?.matches(":modal") ? null : el, page));
       }
     return dark > 7;
   }
 
-  // Un tema a medias deja texto oscuro sobre fondo oscuro.
+  // A half-applied theme leaves dark text on a dark background.
   function readable() {
     const page = pageColor();
     let total = 0, bad = 0;
@@ -79,7 +79,7 @@ globalThis.bareDark ??= (() => {
     return bad <= total * 0.1;
   }
 
-  /* ---------- Tema oscuro propio de la web ---------- */
+  /* ---------- The site's own dark theme ---------- */
 
   function swapMedia(list) {
     const old = list.mediaText;
@@ -98,7 +98,7 @@ globalThis.bareDark ??= (() => {
         if (rule.styleSheet) swapSheet(rule.styleSheet);
         else if (rule instanceof CSSGroupingRule) swapSheet(rule);
       }
-    } catch {} // Hoja de otro dominio: no se puede leer.
+    } catch {} // Cross-origin stylesheet: can't be read.
   }
 
   function swapAttributes() {
@@ -120,7 +120,7 @@ globalThis.bareDark ??= (() => {
       }
     }
     restore();
-    sheet.replaceSync(base); // sin color-scheme, que falsearía pageColor()
+    sheet.replaceSync(base); // without color-scheme, which would skew pageColor()
     return false;
   }
 
@@ -129,16 +129,16 @@ globalThis.bareDark ??= (() => {
     undo = [];
   }
 
-  /* ---------- Inversión ---------- */
+  /* ---------- Inversion ---------- */
 
-  // Invierte la luminosidad (c + 1 - 2·media) sin tocar el tono. invert() + hue-rotate() hace algo
-  // parecido, pero apaga los colores vivos de las fotos al deshacerlo. "page" va de #141414 a #ebebeb.
+  // Inverts lightness (c + 1 - 2·mean) without touching the hue. invert() + hue-rotate() is similar,
+  // but dulls vivid photo colors when undone. "page" ranges from #141414 to #ebebeb.
   const filters = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   filters.style.display = "none";
   for (const [id, k] of [["page", 0.84], ["block", 1]]) {
     const filter = document.createElementNS(filters.namespaceURI, "filter");
     const matrix = document.createElementNS(filters.namespaceURI, "feColorMatrix");
-    const area = { x: -1e5, y: -1e5, width: 1e6, height: 1e6 }; // sin recortar lo que desborde
+    const area = { x: -1e5, y: -1e5, width: 1e6, height: 1e6 }; // don't clip overflowing content
     const attributes = { id: `bare-dark-${id}`, filterUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB", ...area };
     for (const name in attributes) filter.setAttribute(name, attributes[name]);
     const [same, other, add] = [k / 3, (-2 * k) / 3, (1 + k) / 2];
@@ -150,8 +150,8 @@ globalThis.bareDark ??= (() => {
 
   function css() {
     const page = pageColor();
-    // La sombra cubre lo que queda fuera de <html> si es más bajo o estrecho que la ventana:
-    // Chrome no filtra ahí el fondo.
+    // The shadow covers whatever is outside <html> when it's shorter or narrower than the window:
+    // Chrome doesn't filter the background there.
     return `@media screen {
       :root { filter: url(#bare-dark-page) !important; background-color: ${page} !important; box-shadow: 0 0 0 100vmax ${page} !important; scrollbar-color: #555 #141414 }
       body { scrollbar-color: auto }
@@ -161,23 +161,23 @@ globalThis.bareDark ??= (() => {
     }`;
   }
 
-  // true: debe verse invertido, false: con su aspecto original, undefined: como su padre.
+  // true: should look inverted, false: keep its original look, undefined: same as its parent.
   function wants(el) {
     if (el.matches("video, iframe, embed, object")) return false;
-    // Los SVG suelen ser logos e iconos: se invierten como el texto.
+    // SVGs are usually logos and icons: they are inverted like text.
     if (el.matches("img")) return /\.svg\b|^data:image\/svg/.test(el.currentSrc || el.src) ? undefined : false;
 
     const { backgroundColor, backgroundImage } = getComputedStyle(el);
     const image = backgroundImage !== "none";
-    let l = light(backgroundColor, 90); // incluye los velos semitransparentes de los modales
+    let l = light(backgroundColor, 90); // includes the translucent backdrops of modals
     if (l === undefined && !image) return;
 
     const { width, height } = el.getBoundingClientRect();
     const area = width * height;
     if (image && /url\((?!"data:image\/svg|[^)]*\.svg)/.test(backgroundImage)) {
-      if (area > 2304 && el.textContent.length < 200) return false; // foto; más pequeño, icono
+      if (area > 2304 && el.textContent.length < 200) return false; // photo; anything smaller is an icon
     }
-    if (area < 40000) return; // botones y etiquetas siguen al resto
+    if (area < 40000) return; // buttons and labels follow the rest
     l ??= light(backgroundImage.match(/(?:rgb|color|okl|lab|lch)[^(]*\([^)]+\)/)?.[0] ?? "transparent");
     if (l !== undefined) return !isDark(l);
   }
@@ -198,7 +198,7 @@ globalThis.bareDark ??= (() => {
         }
         walk(shadow, inverted);
       }
-    } else if (node instanceof Element) return; // SVG en línea
+    } else if (node instanceof Element) return; // inline SVG
     for (const child of node.children) walk(child, inverted);
   }
 
@@ -210,7 +210,7 @@ globalThis.bareDark ??= (() => {
     return true;
   }
 
-  /* ---------- Ciclo de vida ---------- */
+  /* ---------- Lifecycle ---------- */
 
   function clean() {
     for (const scope of [document, ...shadows])
@@ -225,7 +225,7 @@ globalThis.bareDark ??= (() => {
     restore();
     clean();
     filters.remove();
-    root.setAttribute("data-bare-ready", ""); // retira cover.css
+    root.setAttribute("data-bare-ready", ""); // lifts cover.css
     mode = "";
     sheet.replaceSync("");
     if (!enabled) return;
@@ -241,7 +241,7 @@ globalThis.bareDark ??= (() => {
       walk(document.body, true);
     }
 
-    // Si la web cambia de tema, se vuelve a decidir.
+    // If the site changes its theme, decide again.
     const attributeFilter = ["class", "style", ...Object.keys(THEME)];
     themes.observe(root, { attributeFilter });
     themes.observe(document.body, { attributeFilter });
@@ -257,7 +257,7 @@ globalThis.bareDark ??= (() => {
       lost++;
       return apply();
     }
-    // Enseguida, para que no se vea el cambio, pero sin repetirlo sin parar.
+    // Right away, so the change isn't visible, but without repeating it endlessly.
     clearTimeout(timer);
     const wait = last + 300 - performance.now();
     if (wait > 0) timer = setTimeout(apply, wait);
@@ -270,9 +270,9 @@ globalThis.bareDark ??= (() => {
       try {
         if (enabled && alive()) await chrome.runtime.sendMessage("frames");
       } finally {
-        target.setAttribute("data-bare-ready", ""); // cover.css lo oculta hasta aquí
+        target.setAttribute("data-bare-ready", ""); // cover.css hides it until now
       }
-    } // Una hoja de estilos tardía puede traer colores claros.
+    } // A late stylesheet may bring in light colors.
     else if (enabled && target instanceof HTMLLinkElement) frame ||= requestAnimationFrame(() => { frame = 0; apply(); });
   }, true);
 
@@ -298,17 +298,17 @@ globalThis.bareDark ??= (() => {
 
   chrome.runtime.onMessage.addListener(() => set(false));
 
-  // Si quedaba una copia de antes de actualizar la extensión, se retira y esta ocupa su sitio.
+  // If a copy from before an extension update is still around, it steps down and this one takes over.
   document.dispatchEvent(new Event("bare-dark-replace"));
   document.addEventListener("bare-dark-replace", () => set(false), { once: true });
 
-  // Pone el punto verde y, al volver atrás en el historial, comprueba si sigue activado.
+  // Sets the green dot and, when going back in history, checks whether it's still on.
   const sync = () => self === top && alive() && chrome.runtime.sendMessage("state").then(set);
   if (document.prerendering) document.addEventListener("prerenderingchange", sync, { once: true });
   else sync();
   addEventListener("pageshow", ({ persisted }) => persisted && sync());
 
-  // El primer frame con body llega con el CSS ya cargado y antes de pintar.
+  // The first frame with a body comes with the CSS already loaded and before painting.
   const first = () => (document.body ? last || apply() : requestAnimationFrame(first));
   requestAnimationFrame(first);
   document.addEventListener("DOMContentLoaded", apply);

@@ -1,17 +1,17 @@
 # Bare Color Picker
 
-Copia el color HEX de cualquier píxel de la página. Ligera y minimalista.
+Copies the HEX color of any pixel on the page. Lightweight and minimal.
 
-Un clic en el icono abre una lupa que sigue al ratón. Otro clic copia el color. `Esc` cancela.
-Si el icono sale en gris, Chrome no permite actuar en esa página (`chrome://`, Web Store...).
+Click the icon to open a loupe that follows the cursor. Click again to copy the color. `Esc` cancels.
+If the icon turns gray, Chrome doesn't allow extensions on that page (`chrome://`, Web Store...).
 
-## Cómo funciona
+## How it works
 
-La lupa sale al momento y `background.js` pide dos capturas de la pestaña a la vez: un JPEG, que es rápido,
-para ir enseñando los píxeles, y un PNG con los colores exactos, que es lo que se copia. Las capturas se
-quedan en el service worker: a la página solo le llegan los 13×13 píxeles que hay bajo el ratón, para que
-no dé tirones. No salen del navegador ni se guardan.
+The loupe appears right away while `background.js` takes two screenshots of the tab at once: a JPEG, which
+is fast, to start showing pixels, and a PNG with the exact colors, which is what gets copied. The
+screenshots stay in the service worker: the page only receives the 13×13 pixels under the cursor, so it
+doesn't stutter. They never leave the browser and are never saved.
 
-## Permisos
+## Permissions
 
-- `activeTab` + `scripting`: capturar la pestaña donde se pulsa y mostrar la lupa. Solo al pulsar.
+- `activeTab` + `scripting`: capture the tab where you click and show the loupe. Only when you click.

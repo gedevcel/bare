@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "Bare Font",
   "version": "0.1.0",
-  "description": "Reconoce la fuente de cualquier texto y copia su nombre. Ligera y minimalista.",
+  "description": "Identify the font of any text and copy its name. Lightweight and minimal.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "scripting"],
   "icons": { "128": "icon.png" },
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Reconocer una fuente" }
+  "action": { "default_title": "Identify a font" }
 }

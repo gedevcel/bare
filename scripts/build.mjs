@@ -1,6 +1,6 @@
-// Compila cada extensión en dist/<nombre>/ (con shared/ copiado dentro) y genera dist/<nombre>.zip.
-// Uso: node scripts/build.mjs [nombre...]   (sin argumentos compila todas)
-// Sin dependencias: el zip se genera con node:zlib (requiere Node 22+).
+// Builds each extension into dist/<name>/ (with shared/ copied inside) and creates dist/<name>.zip.
+// Usage: node scripts/build.mjs [name...]   (builds all of them with no arguments)
+// No dependencies: the zip is created with node:zlib (requires Node 22+).
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { crc32, deflateRawSync } from "node:zlib";
 import { join, relative, resolve, sep } from "node:path";
@@ -18,7 +18,7 @@ const targets = process.argv.slice(2).length ? process.argv.slice(2) : all;
 for (const name of targets) {
   const src = join(extDir, name);
   if (!existsSync(join(src, "manifest.json"))) {
-    console.error(`✗ ${name}: no existe extensions/${name}/manifest.json`);
+    console.error(`✗ ${name}: extensions/${name}/manifest.json not found`);
     process.exitCode = 1;
     continue;
   }
@@ -40,7 +40,7 @@ function listFiles(dir) {
     .sort();
 }
 
-// Zip mínimo (deflate, sin fechas para que el resultado sea reproducible).
+// Minimal zip (deflate, no dates so the output is reproducible).
 function makeZip(dir) {
   const locals = [];
   const centrals = [];
@@ -54,10 +54,10 @@ function makeZip(dir) {
 
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);           // versión necesaria
-    local.writeUInt16LE(0x0800, 6);       // nombres en UTF-8
+    local.writeUInt16LE(20, 4);           // version needed
+    local.writeUInt16LE(0x0800, 6);       // UTF-8 names
     local.writeUInt16LE(8, 8);            // deflate
-    local.writeUInt16LE(0x0021, 12);      // fecha 1980-01-01
+    local.writeUInt16LE(0x0021, 12);      // date 1980-01-01
     local.writeUInt32LE(crc, 14);
     local.writeUInt32LE(packed.length, 18);
     local.writeUInt32LE(data.length, 22);

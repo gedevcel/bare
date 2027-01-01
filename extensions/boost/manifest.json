@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "Bare Boost",
   "version": "0.1.0",
-  "description": "Sube el volumen de la pestaña por encima del 100% con un clic. Ligera y minimalista.",
+  "description": "Boost a tab's volume past 100% with one click. Lightweight and minimal.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "offscreen", "tabCapture"],
   "icons": { "128": "icon.png" },
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Subir volumen: x2, x3, x5, normal" }
+  "action": { "default_title": "Boost volume: x2, x3, x5, normal" }
 }

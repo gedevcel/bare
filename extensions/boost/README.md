@@ -1,17 +1,17 @@
 # Bare Boost
 
-Sube el volumen de la pestaña por encima del 100% con un clic. Ligera y minimalista.
+Boosts a tab's volume past 100% with one click. Lightweight and minimal.
 
-Cada clic en el icono pasa al siguiente nivel: x2 → x3 → x5 → normal.
-El nivel se ve en la esquina del icono (x2, x3 o x5) y se mantiene hasta que se cierra la pestaña.
+Each click on the icon moves to the next level: x2 → x3 → x5 → normal.
+The level is shown in the corner of the icon (x2, x3 or x5) and is kept until the tab is closed.
 
-## Cómo funciona
+## How it works
 
-`background.js` recibe el clic y pide la captura de la pestaña (`tabCapture`). `offscreen.js` reproduce
-su audio con más ganancia y un limitador que frena los picos. El documento offscreen solo existe
-mientras haya alguna pestaña con boost.
+`background.js` receives the click and requests the tab's audio (`tabCapture`). `offscreen.js` plays it
+back with more gain and a limiter that holds back the peaks. The offscreen document only exists while
+some tab is boosted.
 
-## Permisos
+## Permissions
 
-- `activeTab` + `tabCapture`: capturar el audio de la pestaña donde se hace clic.
-- `offscreen`: reproducir el audio amplificado.
+- `activeTab` + `tabCapture`: capture the audio of the tab where you click.
+- `offscreen`: play the amplified audio.

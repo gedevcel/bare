@@ -2,10 +2,10 @@
   "manifest_version": 3,
   "name": "Bare Color Picker",
   "version": "0.1.0",
-  "description": "Copia el color HEX de cualquier píxel de la página. Ligera y minimalista.",
+  "description": "Copy the HEX color of any pixel on the page. Lightweight and minimal.",
   "minimum_chrome_version": "140",
   "permissions": ["activeTab", "scripting"],
   "icons": { "128": "icon.png" },
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Copiar un color" }
+  "action": { "default_title": "Pick a color" }
 }

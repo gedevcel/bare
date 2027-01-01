@@ -1,17 +1,17 @@
-const CELLS = 13; // píxeles que se ven a lo ancho de la lupa
+const CELLS = 13; // pixels visible across the loupe
 
-// Se ejecuta en la página. Solo mueve la lupa: las capturas, que pesan varios MB, se quedan en el
-// service worker, y aquí llegan únicamente los píxeles que hay bajo el ratón.
+// Runs in the page. It only moves the loupe: the screenshots, several MB each, stay in the
+// service worker, and only the pixels under the cursor get here.
 function start(CELLS) {
   const ID = "bare-color-picker";
   const opened = document.getElementById(ID);
-  if (opened) return opened.close(); // segundo clic en el icono: cancelar
+  if (opened) return opened.close(); // second click on the icon: cancel
 
   const RADIUS = CELLS * 5;
-  const { width: vw, height: vh } = visualViewport; // sin las barras de scroll
+  const { width: vw, height: vh } = visualViewport; // without the scrollbars
   let mouse, hex, clicked;
 
-  // Todo con !important para que el CSS de la página no lo toque.
+  // Everything is !important so the page's CSS can't touch it.
   const set = (el, name, value) => el.style.setProperty(name, value, "important");
   const add = (parent, tag, css) => {
     const el = document.createElement(tag);
@@ -22,14 +22,14 @@ function start(CELLS) {
   const ring = (color) =>
     `0 0 0 1px #0f0f10, 0 0 0 2px #fff, 0 0 0 7px ${color}, 0 0 0 8px #fff, 0 0 0 9px #0f0f10`;
 
-  // Un <dialog> modal queda por encima de todo, incluidos los modales de la página.
+  // A modal <dialog> sits above everything, including the page's own modals.
   const dialog = add(document.documentElement, "dialog", "width: 100vw; height: 100vh; cursor: none; filter: none");
   dialog.id = ID;
   const lens = add(dialog, "div", `width: ${RADIUS * 2}px; height: ${RADIUS * 2}px; border-radius: 50%; pointer-events: none;
     box-shadow: ${ring("#fff")}; will-change: transform; opacity: 0; transition: opacity .12s, box-shadow .08s`);
   const canvas = add(lens, "canvas", `width: 100%; height: 100%; border-radius: 50%; overflow: clip; image-rendering: pixelated;
     opacity: 0; transition: opacity .15s`);
-  // Píxel elegido: doble borde para que se vea sobre cualquier color.
+  // Picked pixel: double border, so it's visible on any color.
   add(lens, "div", `width: 10px; height: 10px; top: ${RADIUS - 5}px; left: ${RADIUS - 5}px; box-shadow: 0 0 0 1px #fff, 0 0 0 2px #0f0f10`);
   const label = add(dialog, "div", `padding: 5px 10px; border: 1px solid #fff; border-radius: 8px; background: #0f0f10; color: #fff;
     font: 600 13px/1.2 ui-monospace, monospace; white-space: nowrap; pointer-events: none; will-change: transform;
@@ -54,7 +54,7 @@ function start(CELLS) {
       event.clipboardData.setData("text/plain", hex);
     };
     addEventListener("copy", fill, true);
-    const done = document.execCommand("copy"); // funciona también en http
+    const done = document.execCommand("copy"); // also works on http
     removeEventListener("copy", fill, true);
     return done;
   }
@@ -68,7 +68,7 @@ function start(CELLS) {
     place(lens, mouse.clientX - RADIUS, mouse.clientY - RADIUS);
     set(lens, "opacity", 1);
     if (hex) write(hex);
-    // En proporción al ancho, para no depender del zoom ni de la pantalla.
+    // Relative to the width, so it doesn't depend on zoom or screen density.
     port.postMessage({ x: mouse.clientX / innerWidth, y: mouse.clientY / innerWidth, final: clicked });
   }
   dialog.onmousemove = dialog.onclick = move;
@@ -80,12 +80,12 @@ function start(CELLS) {
     set(lens, "box-shadow", ring(hex));
     set(canvas, "opacity", 1);
     set(label, "opacity", 1);
-    write(!final ? hex : copy() ? `${hex} copiado` : "No se ha podido copiar");
+    write(!final ? hex : copy() ? `${hex} copied` : "Couldn't copy");
     if (final) setTimeout(close, 800);
   });
   port.onDisconnect.addListener(close);
 
-  // La captura se hace con esto ya puesto: el velo del <dialog> la oscurecería.
+  // The screenshot is taken with this already open: the <dialog> backdrop would darken it.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(`#${ID}::backdrop { background: none !important }`);
   document.adoptedStyleSheets.push(sheet);
@@ -94,7 +94,7 @@ function start(CELLS) {
     dialog.close();
   }
   dialog.addEventListener("wheel", (event) => event.preventDefault(), { passive: false });
-  addEventListener("resize", close); // la captura ya no encajaría
+  addEventListener("resize", close); // the screenshot would no longer match
   dialog.onclose = () => {
     dialog.remove();
     removeEventListener("resize", close);
@@ -104,7 +104,7 @@ function start(CELLS) {
   dialog.showModal();
 }
 
-// Chrome limita las capturas a 2 por segundo: si se supera, se espera y se repite.
+// Chrome allows 2 captures per second: past that, wait and retry.
 async function capture(windowId, options, tries = 10) {
   try {
     const url = await chrome.tabs.captureVisibleTab(windowId, options);
@@ -116,8 +116,8 @@ async function capture(windowId, options, tries = 10) {
   }
 }
 
-// Cada lupa abierta. El JPEG llega mucho antes que el PNG y sirve para ir enseñando los píxeles;
-// lo que se copia sale siempre del PNG, que tiene los colores exactos.
+// One per open loupe. The JPEG arrives long before the PNG and is used to show pixels early;
+// what gets copied always comes from the PNG, which has the exact colors.
 chrome.runtime.onConnect.addListener((port) => {
   const { windowId } = port.sender.tab;
   const zoom = new OffscreenCanvas(CELLS, CELLS).getContext("2d", { willReadFrequently: true });
@@ -128,7 +128,7 @@ chrome.runtime.onConnect.addListener((port) => {
     if (!open || !shot || !last || (last.final && !exact)) return;
     const half = (CELLS - 1) / 2;
     const at = (value, max) => Math.min(Math.floor(value * shot.width), max - 1);
-    zoom.fillStyle = "#0f0f10"; // fuera de la página
+    zoom.fillStyle = "#0f0f10"; // outside the page
     zoom.fillRect(0, 0, CELLS, CELLS);
     zoom.drawImage(shot, half - at(last.x, shot.width), half - at(last.y, shot.height));
     port.postMessage({ pixels: [...zoom.getImageData(0, 0, CELLS, CELLS).data], final: last.final });
@@ -153,8 +153,8 @@ chrome.runtime.onConnect.addListener((port) => {
 
 chrome.action.onClicked.addListener(({ id }) => {
   chrome.scripting.executeScript({ target: { tabId: id }, func: start, args: [CELLS], injectImmediately: true }).catch(() => {
-    // chrome://, Web Store...: icono en gris y el motivo al pasar el ratón, hasta cambiar de página.
+    // chrome://, Web Store...: gray icon with the reason on hover, until the page changes.
     chrome.action.disable(id).catch(() => {});
-    chrome.action.setTitle({ tabId: id, title: "Chrome no permite copiar colores en esta página" }).catch(() => {});
+    chrome.action.setTitle({ tabId: id, title: "Chrome doesn't allow picking colors on this page" }).catch(() => {});
   });
 });

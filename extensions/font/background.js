@@ -1,12 +1,12 @@
-// Se ejecuta en la página.
+// Runs in the page.
 function start() {
-  if (globalThis.bareFont) return globalThis.bareFont(); // segundo clic en el icono: cancelar
+  if (globalThis.bareFont) return globalThis.bareFont(); // second click on the icon: cancel
 
   const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|math|emoji|system-ui|ui-[a-z-]+)$/;
   const ctx = document.createElement("canvas").getContext("2d");
   let mouse, name, done;
 
-  // Todo con !important para que el CSS de la página no lo toque.
+  // Everything is !important so the page's CSS can't touch it.
   const set = (el, prop, value) => el.style.setProperty(prop, value, "important");
   const add = (parent, tag, css) => {
     const el = document.createElement(tag);
@@ -15,7 +15,7 @@ function start() {
     return el;
   };
 
-  // Como popover queda por encima de todo, sin tapar la página al ratón.
+  // As a popover it sits above everything, without blocking the mouse.
   const layer = add(document.documentElement, "div", "position: fixed; inset: 0; filter: none");
   const box = add(layer, "div", "position: fixed; border-radius: 4px; box-shadow: 0 0 0 1px #0f0f10, 0 0 0 3px #34d399; opacity: 0");
   const label = add(layer, "div", `position: fixed; top: 0; left: 0; padding: 5px 10px; border: 1px solid #fff; border-radius: 8px;
@@ -29,22 +29,22 @@ function start() {
   sheet.replaceSync("* { cursor: crosshair !important }");
   document.adoptedStyleSheets.push(sheet);
 
-  // La primera fuente de la lista que existe y tiene estas letras: si no, el texto mide lo mismo
-  // que con la de reserva. Se prueba con dos reservas por si coincide con una de ellas.
+  // The first font in the list that exists and has these letters: otherwise the text measures the same
+  // as with the fallback. Two fallbacks are tried, in case the font is the same as one of them.
   function usedFont({ fontFamily, fontStyle, fontWeight }, text) {
-    const letters = text.match(/\p{L}+/u)?.[0] ?? text; // el espacio lo tienen hasta las que no tienen estas letras
+    const letters = text.match(/\p{L}+/u)?.[0] ?? text; // even fonts without these letters have a space
     const width = (family) => {
       ctx.font = `${fontStyle} ${fontWeight} 72px ${family}`;
       return ctx.measureText(letters).width;
     };
     const found = fontFamily.match(/"[^"]*"|[^\s,][^,]*/g).find((family) =>
       GENERIC.test(family) || ["monospace", "serif"].some((spare) => width(`${family}, ${spare}`) !== width(spare)));
-    return (found ?? "Fuente por defecto")
+    return (found ?? "Default font")
       .replaceAll('"', "")
       .replace(/^__(.+)_[0-9a-f]{6}$/, (_, real) => real.replaceAll("_", " ")); // Next.js: __Open_Sans_a1b2c3
   }
 
-  // El texto que hay justo bajo el ratón, aunque tenga un enlace transparente encima.
+  // The text right under the cursor, even with a transparent link on top.
   function textAt(x, y, scope = document) {
     for (const el of scope.elementsFromPoint(x, y)) {
       const shadow = el instanceof HTMLElement && chrome.dom.openOrClosedShadowRoot(el);
@@ -82,9 +82,9 @@ function start() {
       const { left, top, width, height } = found.el.getBoundingClientRect();
       for (const [prop, value] of Object.entries({ left: left - 3, top: top - 3, width: width + 6, height: height + 6 }))
         set(box, prop, `${value}px`);
-    } else if (!name) title.textContent = "Pasa por un texto";
+    } else if (!name) title.textContent = "Hover over some text";
     set(box, "opacity", found ? 1 : 0);
-    set(label, "opacity", found || !name ? 1 : 0.5); // atenuada: es la del último texto
+    set(label, "opacity", found || !name ? 1 : 0.5); // dimmed: it belongs to the last text
     place();
   }
 
@@ -95,12 +95,12 @@ function start() {
       event.clipboardData.setData("text/plain", name);
     };
     addEventListener("copy", fill, true);
-    const ok = document.execCommand("copy"); // funciona también en http
+    const ok = document.execCommand("copy"); // also works on http
     removeEventListener("copy", fill, true);
     return ok;
   }
 
-  // Ningún clic llega a la página: ni abre enlaces ni pulsa botones.
+  // No click reaches the page: links don't open and buttons aren't pressed.
   function block(event) {
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -109,7 +109,7 @@ function start() {
     update();
     if (!name) return;
     done = true;
-    detail.textContent = copy() ? "copiado" : "no se ha podido copiar";
+    detail.textContent = copy() ? "copied" : "couldn't copy";
     place();
     setTimeout(close, 800);
   }
@@ -139,8 +139,8 @@ function start() {
 
 chrome.action.onClicked.addListener(({ id }) => {
   chrome.scripting.executeScript({ target: { tabId: id }, func: start, injectImmediately: true }).catch(() => {
-    // chrome://, Web Store...: icono en gris y el motivo al pasar el ratón, hasta cambiar de página.
+    // chrome://, Web Store...: gray icon with the reason on hover, until the page changes.
     chrome.action.disable(id).catch(() => {});
-    chrome.action.setTitle({ tabId: id, title: "Chrome no permite reconocer fuentes en esta página" }).catch(() => {});
+    chrome.action.setTitle({ tabId: id, title: "Chrome doesn't allow identifying fonts on this page" }).catch(() => {});
   });
 });

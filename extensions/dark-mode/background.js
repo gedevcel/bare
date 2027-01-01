@@ -1,4 +1,4 @@
-// Solo actúa en las webs donde se ha pulsado: se registran una a una y se guardan en storage.
+// Only acts on sites where the icon was clicked: each one is registered and saved in storage.
 const script = (host) => ({
   id: host,
   matches: [`*://${host}/*`],
@@ -13,18 +13,18 @@ const isOn = async (host) => (await chrome.storage.local.get(host))[host] === tr
 const run = (tabId) =>
   chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["dark.js"], injectImmediately: true });
 
-// Punto verde. Chrome lo quita al navegar, así que cada página avisa al cargar.
+// Green dot. Chrome clears it on navigation, so each page reports in when it loads.
 const icon = (tabId, on) =>
   chrome.action.setIcon({ tabId, path: on ? "icon-on.png" : "icon.png" }).catch(() => {});
 
-// chrome://, Web Store, páginas de error...: icono en gris y el motivo al pasar el ratón.
-// Chrome lo restablece solo al cambiar de página.
+// chrome://, Web Store, error pages...: gray icon with the reason on hover.
+// Chrome resets it by itself when the page changes.
 function unavailable(tabId) {
   chrome.action.disable(tabId).catch(() => {});
-  chrome.action.setTitle({ tabId, title: "Chrome no permite el modo oscuro en esta página" }).catch(() => {});
+  chrome.action.setTitle({ tabId, title: "Chrome doesn't allow dark mode on this page" }).catch(() => {});
 }
 
-// Si no estaba registrado no pasa nada.
+// Fine if it wasn't registered.
 const unregister = (host) => chrome.scripting.unregisterContentScripts({ ids: [host] }).catch(() => {});
 
 async function toggle({ id, url }) {
@@ -32,7 +32,7 @@ async function toggle({ id, url }) {
   if (!protocol.startsWith("http")) throw protocol;
   const on = !(await isOn(hostname));
   if (on) {
-    await chrome.storage.local.set({ [hostname]: true }); // antes de run: dark.js lo consulta
+    await chrome.storage.local.set({ [hostname]: true }); // before run: dark.js checks it
     try {
       await run(id);
     } catch (e) {
@@ -58,7 +58,7 @@ chrome.action.onClicked.addListener((tab) => {
 });
 
 chrome.runtime.onMessage.addListener((msg, { tab }, reply) => {
-  if (msg === "frames") run(tab.id).then(reply, reply); // iframes de otros dominios
+  if (msg === "frames") run(tab.id).then(reply, reply); // cross-origin iframes
   else isOn(new URL(tab.url).hostname).then((on) => {
     icon(tab.id, on);
     reply(on);
@@ -66,8 +66,8 @@ chrome.runtime.onMessage.addListener((msg, { tab }, reply) => {
   return true;
 });
 
-// Al instalar o actualizar, Chrome borra los scripts registrados y deja sin conexión los que ya
-// estaban en las pestañas abiertas: se registran de nuevo y se sustituyen.
+// On install or update, Chrome drops the registered scripts and disconnects the ones already
+// running in open tabs: register them again and replace those.
 async function restore() {
   const stored = await chrome.storage.local.get();
   const scripts = Object.keys(stored).filter((host) => stored[host] === true).map(script);
