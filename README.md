@@ -8,9 +8,9 @@ Cada extensión hace **una sola cosa**, pesa unos pocos KB y pide los permisos m
 
 | Extensión | Qué hace | Estado |
 |---|---|---|
-| [Bare Volume](extensions/volume) | Ajusta el volumen de cada pestaña | Pendiente |
-| [Bare Dark Mode](extensions/dark-mode) | Modo oscuro para cualquier web | Pendiente |
-| [Bare Color Picker](extensions/color-picker) | Cuentagotas de color (HEX/RGB) | Pendiente |
+| [Bare Boost](extensions/boost) | Sube el volumen de la pestaña por encima del 100% | Lista |
+| [Bare Dark Mode](extensions/dark-mode) | Modo oscuro para cualquier web | Lista |
+| [Bare Color Picker](extensions/color-picker) | Copia el color HEX de cualquier píxel | Lista |
 
 ## Principios
 
@@ -31,7 +31,7 @@ scripts/build.mjs      genera dist/<nombre>/ y dist/<nombre>.zip
 
 ```bash
 npm run build                 # compila todas las extensiones
-npm run build -- volume       # compila solo una
+npm run build -- boost        # compila solo una
 ```
 
 Para probar una extensión en Chrome: `chrome://extensions` → activar **Modo de desarrollador** → **Cargar descomprimida** → elegir `dist/<nombre>/`.

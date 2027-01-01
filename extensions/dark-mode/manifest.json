@@ -2,5 +2,11 @@
   "manifest_version": 3,
   "name": "Bare Dark Mode",
   "version": "0.1.0",
-  "description": "Modo oscuro para cualquier web. Ligera y minimalista."
+  "description": "Modo oscuro con un clic para cualquier web. Ligera y minimalista.",
+  "minimum_chrome_version": "116",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["<all_urls>"],
+  "icons": { "128": "icon.png" },
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Modo oscuro en esta web" }
 }

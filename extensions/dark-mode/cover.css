@@ -1,0 +1,3 @@
+/* Chrome lo inyecta antes de pintar nada: evita el fogonazo blanco hasta que dark.js decide. */
+:root:not([data-bare-ready]) { background: #141414 !important }
+iframe:not([data-bare-ready]) { visibility: hidden !important }

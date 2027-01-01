@@ -2,5 +2,10 @@
   "manifest_version": 3,
   "name": "Bare Color Picker",
   "version": "0.1.0",
-  "description": "Cuentagotas de color con HEX y RGB. Ligera y minimalista."
+  "description": "Copia el color HEX de cualquier píxel de la página. Ligera y minimalista.",
+  "minimum_chrome_version": "140",
+  "permissions": ["activeTab", "scripting"],
+  "icons": { "128": "icon.png" },
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Copiar un color" }
 }
